@@ -40,6 +40,7 @@ void ds_reset (dynamic_string *s, size_t len);
 char *ds_fgetname (FILE *f, dynamic_string *s);
 char *ds_fgets (FILE *f, dynamic_string *s);
 char *ds_fgetstr (FILE *f, dynamic_string *s, char eos);
+char *ds_sgetstr (char *input_string, dynamic_string *s, char eos);
 void ds_append (dynamic_string *s, int c);
 void ds_concat (dynamic_string *s, char const *str);
 

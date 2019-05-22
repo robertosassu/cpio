@@ -73,8 +73,8 @@ ds_reset (dynamic_string *s, size_t len)
    Return NULL if end of file is detected.  Otherwise,
    Return a pointer to the null-terminated string in S.  */
 
-char *
-ds_fgetstr (FILE *f, dynamic_string *s, char eos)
+static char *
+ds_fgetstr_common (FILE *f, char *input_string, dynamic_string *s, char eos)
 {
   int next_ch;
 
@@ -82,10 +82,18 @@ ds_fgetstr (FILE *f, dynamic_string *s, char eos)
   s->ds_idx = 0;
 
   /* Read the input string.  */
-  while ((next_ch = getc (f)) != eos && next_ch != EOF)
+  if (input_string)
+    next_ch = *input_string++;
+  else
+    next_ch = getc (f);
+  while (next_ch != eos && next_ch != EOF)
     {
       ds_resize (s, 0);
       s->ds_string[s->ds_idx++] = next_ch;
+      if (input_string)
+        next_ch = *input_string++;
+      else
+        next_ch = getc (f);
     }
   ds_resize (s, 0);
   s->ds_string[s->ds_idx] = '\0';
@@ -120,6 +128,12 @@ ds_concat (dynamic_string *s, char const *str)
 }
 
 char *
+ds_fgetstr (FILE *f, dynamic_string *s, char eos)
+{
+  return ds_fgetstr_common (f, NULL, s, eos);
+}
+
+char *
 ds_fgets (FILE *f, dynamic_string *s)
 {
   return ds_fgetstr (f, s, '\n');
@@ -129,6 +143,12 @@ char *
 ds_fgetname (FILE *f, dynamic_string *s)
 {
   return ds_fgetstr (f, s, '\0');
+}
+
+char *
+ds_sgetstr (char *input_string, dynamic_string *s, char eos)
+{
+  return ds_fgetstr_common (NULL, input_string, s, eos);
 }
 
 /* Return true if the dynamic string S ends with character C. */
